@@ -243,7 +243,8 @@ class SocketTest extends TestCase
     public function testServerNonBlockingAcceptClient(Socket $server)
     {
         // create local client connected to the given server
-        $client = $this->factory->createClient($server->getSockName());
+        // on Windows, clients can not connect to the unspecified address used on PHP 8.6+
+        $client = $this->factory->createClient(str_replace('0.0.0.0', '127.0.0.1', $server->getSockName()));
 
         // client connected, so we should be able to accept() this socket immediately
         // on Windows, there appears to be a race condition, so first wait for server to be ready
@@ -274,7 +275,8 @@ class SocketTest extends TestCase
         $server = $this->factory->createListen(0);
 
         // create local client connected to the given server
-        $client = $this->factory->createClient($server->getSockName());
+        // on Windows, clients can not connect to the unspecified address used on PHP 8.6+
+        $client = $this->factory->createClient(str_replace('0.0.0.0', '127.0.0.1', $server->getSockName()));
 
         // client connected, so we should be able to accept() this socket immediately
         $now = microtime(true);
